@@ -453,6 +453,20 @@ export interface SiteFooter extends Struct.ComponentSchema {
   };
 }
 
+export interface SiteLogo extends Struct.ComponentSchema {
+  collectionName: 'components_site_logos';
+  info: {
+    description: 'The floss logo (a .lottie animation) and the sounds it makes. Every field is optional: an empty one keeps the logo and sounds built into the site.';
+    displayName: 'Logo';
+    icon: 'picture';
+  };
+  attributes: {
+    clickSound: Schema.Attribute.Media<'audios' | 'files', true>;
+    file: Schema.Attribute.Media<'files'>;
+    hoverSound: Schema.Attribute.Media<'audios' | 'files', true>;
+  };
+}
+
 export interface SitePlayerLabels extends Struct.ComponentSchema {
   collectionName: 'components_site_player_labelss';
   info: {
@@ -642,6 +656,7 @@ declare module '@strapi/strapi' {
       'shared.social-link': SharedSocialLink;
       'shared.video': SharedVideo;
       'site.footer': SiteFooter;
+      'site.logo': SiteLogo;
       'site.player-labels': SitePlayerLabels;
       'ui.credits': UiCredits;
       'ui.cursors': UiCursors;

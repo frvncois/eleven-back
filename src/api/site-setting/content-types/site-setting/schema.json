@@ -5,13 +5,19 @@
     "singularName": "site-setting",
     "pluralName": "site-settings",
     "displayName": "Site Settings",
-    "description": "Nav, footer, player labels and default SEO."
+    "description": "Logo, nav, footer, player labels and default SEO."
   },
   "options": {
     "draftAndPublish": true
   },
   "pluginOptions": {},
   "attributes": {
+    "logo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "site.logo",
+      "required": false
+    },
     "nav": {
       "type": "component",
       "repeatable": true,

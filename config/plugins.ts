@@ -9,6 +9,12 @@ const allowedMediaTypes = [
   'application/vnd.openxmlformats-officedocument.*',
   'text/plain',
   'text/csv',
+  // The floss logo (Site Settings → logo → file) is a .lottie: a zip, which browsers label as one of
+  // these two. A plain Lottie .json plays as well.
+  'application/zip',
+  'application/x-zip-compressed',
+  'application/octet-stream',
+  'application/json',
 ];
 
 const deniedTypes = [

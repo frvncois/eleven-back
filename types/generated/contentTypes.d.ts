@@ -779,7 +779,7 @@ export interface ApiProjectProject extends Struct.CollectionTypeSchema {
 export interface ApiSiteSettingSiteSetting extends Struct.SingleTypeSchema {
   collectionName: 'site_settings';
   info: {
-    description: 'Nav, footer, player labels and default SEO.';
+    description: 'Logo, nav, footer, player labels and default SEO.';
     displayName: 'Site Settings';
     pluralName: 'site-settings';
     singularName: 'site-setting';
@@ -799,6 +799,7 @@ export interface ApiSiteSettingSiteSetting extends Struct.SingleTypeSchema {
       'api::site-setting.site-setting'
     > &
       Schema.Attribute.Private;
+    logo: Schema.Attribute.Component<'site.logo', false>;
     nav: Schema.Attribute.Component<'shared.nav-item', true> &
       Schema.Attribute.SetMinMax<
         {

@@ -1,0 +1,37 @@
+{
+  "collectionName": "components_site_logos",
+  "info": {
+    "displayName": "Logo",
+    "icon": "picture",
+    "description": "The floss logo (a .lottie animation) and the sounds it makes. Every field is optional: an empty one keeps the logo and sounds built into the site."
+  },
+  "options": {},
+  "attributes": {
+    "file": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "files"
+      ]
+    },
+    "hoverSound": {
+      "type": "media",
+      "multiple": true,
+      "required": false,
+      "allowedTypes": [
+        "audios",
+        "files"
+      ]
+    },
+    "clickSound": {
+      "type": "media",
+      "multiple": true,
+      "required": false,
+      "allowedTypes": [
+        "audios",
+        "files"
+      ]
+    }
+  }
+}
