@@ -44,8 +44,17 @@ async function ensureRebuildWebhook(strapi: Core.Strapi) {
     isEnabled: true,
   };
 
+  // Strapi copies the stored webhooks into its runner just before this bootstrap runs, so a webhook
+  // written here would otherwise sit in the database and fire nothing until the next restart.
+  // Register it with the runner by hand as well.
+  const runner = strapi.get("webhookRunner") as {
+    add(w: Modules.WebhookStore.Webhook): void;
+    update(w: Modules.WebhookStore.Webhook): void;
+  };
+
   if (!existing) {
-    await store.createWebhook(wanted as Modules.WebhookStore.Webhook);
+    const created = await store.createWebhook(wanted as Modules.WebhookStore.Webhook);
+    runner.add(created);
     strapi.log.info("[eleven] created the Vercel rebuild webhook");
     return;
   }
@@ -54,7 +63,8 @@ async function ensureRebuildWebhook(strapi: Core.Strapi) {
     existing.isEnabled &&
     JSON.stringify([...existing.events].sort()) === JSON.stringify([...REBUILD_EVENTS].sort());
   if (!same) {
-    await store.updateWebhook(existing.id, { ...existing, ...wanted });
+    const updated = await store.updateWebhook(existing.id, { ...existing, ...wanted });
+    if (updated) runner.update(updated);
     strapi.log.info("[eleven] updated the Vercel rebuild webhook");
   }
 }
