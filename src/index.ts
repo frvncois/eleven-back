@@ -1,4 +1,4 @@
-import type { Core } from "@strapi/strapi";
+import type { Core, Modules } from "@strapi/strapi";
 
 /**
  * Every content type on this site is public (it is a public website), so the Public role gets
@@ -21,10 +21,50 @@ const PUBLIC_READ = [
   "api::ui-label.ui-label",
 ] as const;
 
+/**
+ * The front end bakes the published content into its build (eleven-front/scripts/pull-content.mjs),
+ * so Vercel must rebuild whenever an editor publishes. The webhook that does this is created here at
+ * boot from VERCEL_DEPLOY_HOOK_URL rather than clicked together in Settings → Webhooks, so a fresh
+ * Strapi Cloud environment rebuilds the site from day one. Nothing happens when the variable is unset.
+ */
+const REBUILD_WEBHOOK_NAME = "Rebuild the site on Vercel";
+const REBUILD_EVENTS = ["entry.publish", "entry.unpublish", "media.create", "media.update", "media.delete"];
+
+async function ensureRebuildWebhook(strapi: Core.Strapi) {
+  const url = process.env.VERCEL_DEPLOY_HOOK_URL?.trim();
+  if (!url) return;
+
+  const store = strapi.get("webhookStore") as Modules.WebhookStore.WebhookStore;
+  const existing = (await store.findWebhooks()).find((w) => w.name === REBUILD_WEBHOOK_NAME);
+  const wanted: Omit<Modules.WebhookStore.Webhook, "id"> = {
+    name: REBUILD_WEBHOOK_NAME,
+    url,
+    headers: {},
+    events: REBUILD_EVENTS,
+    isEnabled: true,
+  };
+
+  if (!existing) {
+    await store.createWebhook(wanted as Modules.WebhookStore.Webhook);
+    strapi.log.info("[eleven] created the Vercel rebuild webhook");
+    return;
+  }
+  const same =
+    existing.url === url &&
+    existing.isEnabled &&
+    JSON.stringify([...existing.events].sort()) === JSON.stringify([...REBUILD_EVENTS].sort());
+  if (!same) {
+    await store.updateWebhook(existing.id, { ...existing, ...wanted });
+    strapi.log.info("[eleven] updated the Vercel rebuild webhook");
+  }
+}
+
 export default {
   register() {},
 
   async bootstrap({ strapi }: { strapi: Core.Strapi }) {
+    await ensureRebuildWebhook(strapi);
+
     const role = await strapi.db
       .query("plugin::users-permissions.role")
       .findOne({ where: { type: "public" } });
