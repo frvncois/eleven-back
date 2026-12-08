@@ -194,9 +194,9 @@ From `site.json` (nav, footer, player) + `app/layout.tsx` metadata.
 ### 2.8 `Party Mode` — from `party.json` (easter egg)
 - `items` repeatable `party.item` ×6: `image` media · `bg` enum ·
   `video` media (nullable) · `audio` media (nullable)
-- `audio` media (nullable): one track for the whole easter egg, looped from the moment the party
-  opens. An item's own `audio` wins over it (`VideoParty.tsx`); it rides the site's sound bus, so
-  the SOUND toggle still mutes it.
+- `audio` media (nullable): one track for the whole easter egg, played once when the party opens —
+  not looped. An item's own `audio` wins over it (`VideoParty.tsx`); it rides the site's sound bus,
+  so the SOUND toggle still mutes it. (The picture's `video` still loops; that is the visual.)
 - `ariaLabel` ("Easter egg") · `closeCursor` ("close")
 
 > Which corner each picture opens in and how wide it runs is `PARTY_PLACEMENT` in `lib/layout.ts`,

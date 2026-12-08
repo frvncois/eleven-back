@@ -23,12 +23,27 @@ const PUBLIC_READ = [
 
 /**
  * The front end bakes the published content into its build (eleven-front/scripts/pull-content.mjs),
- * so Vercel must rebuild whenever an editor publishes. The webhook that does this is created here at
- * boot from VERCEL_DEPLOY_HOOK_URL rather than clicked together in Settings → Webhooks, so a fresh
- * Strapi Cloud environment rebuilds the site from day one. Nothing happens when the variable is unset.
+ * so Vercel must rebuild whenever an editor changes anything. The webhook that does this is created
+ * here at boot from VERCEL_DEPLOY_HOOK_URL rather than clicked together in Settings → Webhooks, so a
+ * fresh Strapi Cloud environment rebuilds the site from day one. Nothing happens when the variable is
+ * unset. An existing webhook of this name is reconciled on every boot, so changing REBUILD_EVENTS
+ * below updates the one already in the database.
  */
 const REBUILD_WEBHOOK_NAME = "Rebuild the site on Vercel";
-const REBUILD_EVENTS = ["entry.publish", "entry.unpublish", "media.create", "media.update", "media.delete"];
+// Every change an editor can make, not just Publish: picking a sound and pressing Save fires
+// `entry.update`, and with only the publish events listed the site kept serving the old content
+// until someone happened to publish something. The cost is a rebuild per save, which is the trade
+// the site wants — the content is baked into the build, so a change nobody rebuilds is invisible.
+const REBUILD_EVENTS = [
+  "entry.create",
+  "entry.update",
+  "entry.delete",
+  "entry.publish",
+  "entry.unpublish",
+  "media.create",
+  "media.update",
+  "media.delete",
+];
 
 async function ensureRebuildWebhook(strapi: Core.Strapi) {
   const url = process.env.VERCEL_DEPLOY_HOOK_URL?.trim();
