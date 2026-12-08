@@ -769,7 +769,7 @@ export interface ApiProjectProject extends Struct.CollectionTypeSchema {
     production: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
     short: Schema.Attribute.String & Schema.Attribute.Required;
-    slug: Schema.Attribute.UID<'title'>;
+    slug: Schema.Attribute.UID<'title'> & Schema.Attribute.Required;
     title: Schema.Attribute.String & Schema.Attribute.Required;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &

@@ -91,7 +91,8 @@ export interface AboutTeamMember extends Struct.ComponentSchema {
   };
   attributes: {
     hoverSound: Schema.Attribute.Media<'audios' | 'files', true>;
-    person: Schema.Attribute.Relation<'oneToOne', 'api::person.person'>;
+    person: Schema.Attribute.Relation<'oneToOne', 'api::person.person'> &
+      Schema.Attribute.Required;
     row: Schema.Attribute.Integer & Schema.Attribute.Required;
   };
 }

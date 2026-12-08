@@ -34,6 +34,11 @@ yarn build
 
 ## ⚙️ Deployment
 
+**This deploys before `eleven-front`, always.** The front's prebuild pulls every field its code
+reads, and Strapi answers an unknown populate key with a hard `400 ValidationError`. So a schema
+change ships here first; only then does the front go out. (The front's pull drops an unknown key and
+warns instead of dying, but the field is empty on the site until this side is live.)
+
 Strapi gives you many possible deployment options for your project including [Strapi Cloud](https://cloud.strapi.io). Browse the [deployment section of the documentation](https://docs.strapi.io/dev-docs/deployment) to find the best solution for your use case.
 
 ```

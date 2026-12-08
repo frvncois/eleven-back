@@ -14,7 +14,8 @@
   "attributes": {
     "slug": {
       "type": "uid",
-      "targetField": "title"
+      "targetField": "title",
+      "required": true
     },
     "title": {
       "type": "string",
