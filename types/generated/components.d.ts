@@ -90,6 +90,7 @@ export interface AboutTeamMember extends Struct.ComponentSchema {
     icon: 'user';
   };
   attributes: {
+    hoverSound: Schema.Attribute.Media<'audios' | 'files', true>;
     person: Schema.Attribute.Relation<'oneToOne', 'api::person.person'>;
     row: Schema.Attribute.Integer & Schema.Attribute.Required;
   };
@@ -480,6 +481,19 @@ export interface SitePlayerLabels extends Struct.ComponentSchema {
   };
 }
 
+export interface SiteSounds extends Struct.ComponentSchema {
+  collectionName: 'components_site_sounds';
+  info: {
+    description: 'Site-wide sound effects. Every field is optional: an empty one keeps the sound built into the site.';
+    displayName: 'Sounds';
+    icon: 'music';
+  };
+  attributes: {
+    gridToList: Schema.Attribute.Media<'audios' | 'files', true>;
+    listToGrid: Schema.Attribute.Media<'audios' | 'files', true>;
+  };
+}
+
 export interface UiCredits extends Struct.ComponentSchema {
   collectionName: 'components_ui_creditss';
   info: {
@@ -623,7 +637,7 @@ export interface WorkArchiveTile extends Struct.ComponentSchema {
   attributes: {
     clientLabel: Schema.Attribute.String & Schema.Attribute.Required;
     label: Schema.Attribute.String & Schema.Attribute.Required;
-    order: Schema.Attribute.Integer & Schema.Attribute.Required;
+    order: Schema.Attribute.Integer;
   };
 }
 
@@ -658,6 +672,7 @@ declare module '@strapi/strapi' {
       'site.footer': SiteFooter;
       'site.logo': SiteLogo;
       'site.player-labels': SitePlayerLabels;
+      'site.sounds': SiteSounds;
       'ui.credits': UiCredits;
       'ui.cursors': UiCursors;
       'ui.dock': UiDock;

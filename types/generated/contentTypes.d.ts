@@ -669,6 +669,7 @@ export interface ApiPartyModePartyMode extends Struct.SingleTypeSchema {
   };
   attributes: {
     ariaLabel: Schema.Attribute.String & Schema.Attribute.Required;
+    audio: Schema.Attribute.Media<'audios' | 'files'>;
     closeCursor: Schema.Attribute.String & Schema.Attribute.Required;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
@@ -690,8 +691,8 @@ export interface ApiPartyModePartyMode extends Struct.SingleTypeSchema {
 export interface ApiPersonPerson extends Struct.CollectionTypeSchema {
   collectionName: 'people';
   info: {
-    description: 'The Eleven team; mixers are the six with isMixer.';
-    displayName: 'Team';
+    description: 'The Eleven team; mixers are the six with isMixer. Shown as Mixer in the admin; the API id stays api::person.person.';
+    displayName: 'Mixer';
     pluralName: 'people';
     singularName: 'person';
   };
@@ -703,6 +704,7 @@ export interface ApiPersonPerson extends Struct.CollectionTypeSchema {
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     email: Schema.Attribute.String;
+    hoverSound: Schema.Attribute.Media<'audios' | 'files', true>;
     icon: Schema.Attribute.Component<'people.icon', false>;
     instagram: Schema.Attribute.String;
     isMixer: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
@@ -722,6 +724,7 @@ export interface ApiPersonPerson extends Struct.CollectionTypeSchema {
     slug: Schema.Attribute.UID;
     teamBar: Schema.Attribute.Component<'people.team-bar', false> &
       Schema.Attribute.Required;
+    transitionSound: Schema.Attribute.Media<'audios' | 'files', true>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -812,6 +815,7 @@ export interface ApiSiteSettingSiteSetting extends Struct.SingleTypeSchema {
     publishedAt: Schema.Attribute.DateTime;
     seo: Schema.Attribute.Component<'shared.seo', false> &
       Schema.Attribute.Required;
+    sounds: Schema.Attribute.Component<'site.sounds', false>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;

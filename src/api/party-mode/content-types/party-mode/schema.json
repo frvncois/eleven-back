@@ -24,6 +24,15 @@
     "closeCursor": {
       "type": "string",
       "required": true
+    },
+    "audio": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "audios",
+        "files"
+      ]
     }
   }
 }

@@ -33,7 +33,7 @@ hardcoded in components. `eleven-back/src/api` is empty — nothing exists yet.
 | `production` | string | nullable, longform only → "Production" |
 | `description` | text | nullable, longform only |
 | `kind` | enum `spot` \| `longform` | 48 spots / 18 longform |
-| `mixer` | relation manyToOne → `Team` | all 48 spots (9/9/9/6/6/9) **+ 12 longform credited to Jordan**; 6 longform uncredited |
+| `mixer` | relation manyToOne → `Mixer` | all 48 spots (9/9/9/6/6/9) **+ 12 longform credited to Jordan**; 6 longform uncredited |
 | `duration` | integer (s) | always set |
 | `previewStart` | integer (s) | all 48 spots; null on longform |
 | `vimeo` | string | full private URL incl. `/hash` |
@@ -51,10 +51,11 @@ hardcoded in components. `eleven-back/src/api` is empty — nothing exists yet.
 > `short` / `client` (e.g. slug `comfortable-sb-social-web-mix-16x9-titled` → "Comfortable" /
 > "Uber Eats"). `app/(site)/archive/page.tsx` already overwrites both with the tile's values.
 
-### 1.2 `Team` — `api::person.person` · 7 entries
+### 1.2 `Mixer` — `api::person.person` · 7 entries
 
-> Shown as **Team** in the admin. The API id stays `api::person.person` (`/api/people`), so endpoints,
-> relations and the pull script are untouched — renaming those would move the table for no gain.
+> Shown as **Mixer** in the admin (it was **Team**). The API id stays `api::person.person`
+> (`/api/people`), so endpoints, relations and the pull script are untouched — renaming those would
+> move the table for no gain.
 
 `team.json` + the About team-bar presentation (`about.json.team.rows`). The Mixers-banner
 coordinates stay in `MixersBanner.tsx` (`NAMES` / `ICONS`), beside the wedge geometry they are tuned to.
@@ -72,11 +73,13 @@ coordinates stay in `MixersBanner.tsx` (`NAMES` / `ICONS`), beside the wedge geo
 | `photo` | media (image) | nullable — Adrea has none |
 | `icon` | component `people.icon` | nullable — `name`, `white` media, `black` media |
 | `teamBar` | component `people.team-bar` | `bg` enum, `ink` enum, `roles` repeatable `people.role` |
+| `hoverSound` | media (audio, many) | nullable — hovering this mixer in the phone menu's drawer (`MenuCard.tsx`) |
+| `transitionSound` | media (audio, many) | nullable — the sweep that lands on `/mixers/<slug>`; beats the Mixers nav link's own (`lib/sound.ts` `sweepSound`) |
 
 > **Adrea's details are TBC placeholders** written as `"[Role]"` and `"[adrea@elevensound.com]"`.
 > The site shows the brackets verbatim and strips them only for the `mailto:` href, so the brackets
 > are meaningful content — `email` is therefore a plain `string`, not Strapi's `email` type, on both
-> `Team` and `shared.person-contact`.
+> `Mixer` and `shared.person-contact`.
 >
 > `teamBar.roles` ≠ `role` — Jordan is Partner / Sound designer / Mixer on the About bar but
 > `"Sound Designer / Mixer"` elsewhere. Both kept.
@@ -105,6 +108,10 @@ From `site.json` (nav, footer, player) + `app/layout.tsx` metadata.
   The other cues — the button click, menu open, the gate count, the About plucks, the Longform
   notes, the Archive/Mixers scramble — stay in `lib/sound.ts`. The click is global (every button,
   `ClickSound.tsx`), so there is nothing to split it by.
+- `sounds` — `site.sounds` (optional): the list/grid switch, one field per direction, each media
+  (audio, many) — `listToGrid` (the scramble out) and `gridToList` (the gather back). Used by both
+  switches: the Mixer page (carousel ↔ grid) and the Archive (list ↔ field), desktop and phone.
+  Empty plays the kit's own `explode` / `gather`.
 - `footer` — `site.footer`:
   `copyright` ("©2026 Eleven") · `legal` repeatable `shared.link` ×1 · `creditsLabel` ("Credits") ·
   `credits` repeatable `shared.credit` ×2 · `social` repeatable `shared.social-link` ×2
@@ -143,7 +150,10 @@ From `site.json` (nav, footer, player) + `app/layout.tsx` metadata.
   `sound.play()` takes an array and picks a random take. This replaces the page-level
   `services.sounds` word→file map, scoping each sound to the service that uses it.
 - `teamSection` — `about.team-section`: `label` ("These are our humans") ·
-  `members` repeatable `about.team-member`: relation → `Team` + `row` int (rows of 4 and 3)
+  `members` repeatable `about.team-member`: relation → `Mixer` · `row` int (rows of 4 and 3) ·
+  `hoverSound` media (audio, many, nullable) — hovering that card on the About
+  bars **and** that name on the Mixers banner (`TeamCard.tsx`, `TeamBarsMobile.tsx`,
+  `MixersBanner.tsx`); empty plays Eleven's six plucks in order (`teamStep`)
 - `rooms` — repeatable `about.room` ×5: `name` ("Studio C · Outside") · `photo` media ·
   `preset` enum `studio`\|`lobby`\|`outside` · `audio` media (nullable, all 5 null today)
   — card heights are designed crops, `ROOM_HEIGHTS` in `lib/layout.ts`, in this order
@@ -184,6 +194,9 @@ From `site.json` (nav, footer, player) + `app/layout.tsx` metadata.
 ### 2.8 `Party Mode` — from `party.json` (easter egg)
 - `items` repeatable `party.item` ×6: `image` media · `bg` enum ·
   `video` media (nullable) · `audio` media (nullable)
+- `audio` media (nullable): one track for the whole easter egg, looped from the moment the party
+  opens. An item's own `audio` wins over it (`VideoParty.tsx`); it rides the site's sound bus, so
+  the SOUND toggle still mutes it.
 - `ariaLabel` ("Easter egg") · `closeCursor` ("close")
 
 > Which corner each picture opens in and how wide it runs is `PARTY_PLACEMENT` in `lib/layout.ts`,
@@ -220,9 +233,9 @@ From `site.json` (nav, footer, player) + `app/layout.tsx` metadata.
 | `shared.video` | `src`, `poster` | home reel ×2 |
 | `shared.paragraph` | `text` | legal |
 | `shared.seo` | see §2.1 | site settings |
-| `work.archive-tile` | `order`, `label`, `clientLabel` | Project |
-| `people.icon` | `name`, `white`, `black` | Team |
-| `people.team-bar` | `bg`, `ink`, `roles` → `people.role` | Team |
+| `work.archive-tile` | `order` (optional), `label`, `clientLabel` | Project |
+| `people.icon` | `name`, `white`, `black` | Mixer |
+| `people.team-bar` | `bg`, `ink`, `roles` → `people.role` | Mixer |
 | `people.role` | `label` | one row per role on a team bar |
 
 *(plus the single-use page components named inline in §2: `site.footer`, `site.player-labels`,
@@ -242,8 +255,8 @@ In use: nav (5) · longform (9) · team bars (`bg` 7, `ink` 2) · party (`bg` 6)
 |---|---|---|
 | `media/work` | 48 | `Project.poster` (spots) |
 | `media/longform` | 18 | `Project.poster` (longform) |
-| `media/icons` | 12 | `Team.icon` (white + black pairs) |
-| `media/team` | 6 | `Team.photo` |
+| `media/icons` | 12 | `Mixer.icon` (white + black pairs) |
+| `media/team` | 6 | `Mixer.photo` |
 | `media/studio` | 5 | `About.rooms[].photo` |
 | `media/party` | 7 | `PartyMode.items[].image` |
 | `media/home` | 4 | `Home.reel` + `reelPhone` (mp4 + webp poster) |
@@ -290,7 +303,7 @@ Recommended:
    `media.*`) → Vercel Deploy Hook.
 3. **Read-only API token** (Strapi Cloud → Settings → API Tokens) in
    `STRAPI_API_TOKEN` + `STRAPI_URL` on Vercel. Server-side only — not `NEXT_PUBLIC_`.
-4. **Draft & Publish on** for `Project`, `Team` and all 9 single types. Published-only at
+4. **Draft & Publish on** for `Project`, `Mixer` and all 9 single types. Published-only at
    build; optionally a Vercel preview env that reads drafts (`?status=draft`).
 5. **`lib/archive-preload.ts`** dynamically `import()`s the two biggest JSON files to keep them
    off the first load — the generated static props need the same treatment (it's ~45 KB of the 61 KB).
@@ -316,7 +329,7 @@ long-text fields (no rich text), documented in each field's help text:
 
 ## 8. Migration order
 
-1. Scaffold the components, then `Team` → `Project` (relation direction matters).
+1. Scaffold the components, then `Mixer` → `Project` (relation direction matters).
 2. Scaffold the 9 single types.
 3. Upload the 104 images/videos + 8 service sounds; keep a `filename → Strapi id` map.
 4. Seed script (`eleven-back/scripts/seed.ts`) reading the 9 JSON files through the map.
@@ -393,7 +406,7 @@ Strapi's Content Manager puts a trash icon labelled **Reset Entry** beside the l
 that whole component to `null`, and it cannot be hidden per field — it checks only
 `!repeatable && value != null && !disabled`, not whether the field is required.
 
-So every single component is marked **`required: true`** (23 of the 24; `Team.icon` stays optional
+So every single component is marked **`required: true`** (23 of the 24; `Mixer.icon` stays optional
 because Adrea has none). The icon still shows, but the save is rejected by validation, which is what
 stops an editor emptying the gate, the footer or a page's CTA with one click. The front end
 dereferences all of these without guards, so a saved `null` would break the build.

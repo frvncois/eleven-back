@@ -1,0 +1,29 @@
+{
+  "collectionName": "components_site_sounds",
+  "info": {
+    "displayName": "Sounds",
+    "icon": "music",
+    "description": "Site-wide sound effects. Every field is optional: an empty one keeps the sound built into the site."
+  },
+  "options": {},
+  "attributes": {
+    "listToGrid": {
+      "type": "media",
+      "multiple": true,
+      "required": false,
+      "allowedTypes": [
+        "audios",
+        "files"
+      ]
+    },
+    "gridToList": {
+      "type": "media",
+      "multiple": true,
+      "required": false,
+      "allowedTypes": [
+        "audios",
+        "files"
+      ]
+    }
+  }
+}

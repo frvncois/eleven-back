@@ -4,8 +4,8 @@
   "info": {
     "singularName": "person",
     "pluralName": "people",
-    "displayName": "Team",
-    "description": "The Eleven team; mixers are the six with isMixer."
+    "displayName": "Mixer",
+    "description": "The Eleven team; mixers are the six with isMixer. Shown as Mixer in the admin; the API id stays api::person.person."
   },
   "options": {
     "draftAndPublish": true
@@ -63,6 +63,24 @@
       "relation": "oneToMany",
       "target": "api::project.project",
       "mappedBy": "mixer"
+    },
+    "hoverSound": {
+      "type": "media",
+      "multiple": true,
+      "required": false,
+      "allowedTypes": [
+        "audios",
+        "files"
+      ]
+    },
+    "transitionSound": {
+      "type": "media",
+      "multiple": true,
+      "required": false,
+      "allowedTypes": [
+        "audios",
+        "files"
+      ]
     }
   }
 }

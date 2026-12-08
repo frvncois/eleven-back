@@ -14,6 +14,15 @@
     "row": {
       "type": "integer",
       "required": true
+    },
+    "hoverSound": {
+      "type": "media",
+      "multiple": true,
+      "required": false,
+      "allowedTypes": [
+        "audios",
+        "files"
+      ]
     }
   }
 }

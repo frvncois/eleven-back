@@ -24,6 +24,12 @@
       "component": "shared.nav-item",
       "min": 1
     },
+    "sounds": {
+      "type": "component",
+      "repeatable": false,
+      "component": "site.sounds",
+      "required": false
+    },
     "footer": {
       "type": "component",
       "repeatable": false,
