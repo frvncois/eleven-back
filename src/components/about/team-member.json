@@ -12,10 +12,6 @@
       "target": "api::person.person",
       "required": true
     },
-    "row": {
-      "type": "integer",
-      "required": true
-    },
     "hoverSound": {
       "type": "media",
       "multiple": true,
